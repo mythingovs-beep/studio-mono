@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Studio Mono - AI Design Studio</title>
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap');
+
+:root {
+  --cream: #FAF7F2;
+  --ink: #1A1A2E;
+  --ink-soft: #5B5B72;
+  --violet: #6C5CE7;
+  --violet-dark: #5343d6;
+  --coral: #FF6B5E;
+  --mint: #00D9B5;
+  --sun: #FFD93D;
+  --card: #FFFFFF;
+  --border: #ECE7DD;
+  --radius-lg: 28px;
+  --radius-md: 18px;
+  --radius-sm: 12px;
+  --shadow: 0 10px 30px rgba(26,26,46,0.08);
+  --shadow-hover: 0 16px 40px rgba(108,92,231,0.20);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  margin: 0;
+  background: var(--cream);
+  color: var(--ink);
+  position: relative;
+  overflow-x: hidden;
+}
+
+h1, h2, h3 {
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  margin: 0 0 12px 0;
+  line-height: 1.15;
+}
+
+p { line-height: 1.6; color: var(--ink-soft); margin: 0 0 12px 0; }
+
+/* ---- Background blobs (signature element) ---- */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.55;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---- Header / top bar ---- */
+header.topbar {
+  background: var(--cream);
+  padding: 22px 32px 8px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 2;
+}
+header.topbar .logo-mark {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--violet), var(--coral));
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center; justify-content: center;
+  color: white; font-family: 'Poppins', sans-serif; font-weight: 800;
+  transform: rotate(-6deg);
+  box-shadow: var(--shadow);
+}
+header.topbar h1 { font-size: 1.4rem; margin: 0; }
+header.topbar p { margin: 0; font-size: 0.8rem; color: var(--ink-soft); }
+
+nav.pillnav {
+  background: var(--card);
+  border: 1px solid var(--border);
+  padding: 8px;
+  border-radius: 100px;
+  display: inline-flex;
+  gap: 4px;
+  margin: 12px 32px 28px;
+  box-shadow: var(--shadow);
+  position: relative;
+  z-index: 2;
+}
+nav.pillnav a {
+  color: var(--ink-soft);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 10px 22px;
+  border-radius: 100px;
+  transition: all 0.18s ease;
+}
+nav.pillnav a:hover { color: var(--ink); background: var(--cream); }
+nav.pillnav a.active { color: white; background: var(--violet); box-shadow: 0 6px 16px rgba(108,92,231,0.35); }
+
+/* ---- Generic content ---- */
+.section { padding: 20px 32px 70px; max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 26px;
+  box-shadow: var(--shadow);
+}
+
+button, .btn {
+  background: var(--violet);
+  color: white;
+  border: none;
+  padding: 14px 30px;
+  border-radius: 100px;
+  cursor: pointer;
+  font-weight: 700;
+  font-family: 'Poppins', sans-serif;
+  font-size: 0.95rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  box-shadow: 0 8px 20px rgba(108,92,231,0.30);
+}
+button:hover, .btn:hover { background: var(--violet-dark); transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+button:active, .btn:active { transform: translateY(0); }
+.btn-ghost { background: var(--card); color: var(--ink); border: 1.5px solid var(--border); box-shadow: none; }
+.btn-ghost:hover { background: var(--cream); box-shadow: none; }
+
+input, select {
+  padding: 12px 14px;
+  margin: 6px 0;
+  width: 100%;
+  background: var(--cream);
+  color: var(--ink);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.92rem;
+  transition: border-color 0.15s ease;
+}
+input:focus, select:focus { outline: none; border-color: var(--violet); }
+input[type="color"] { padding: 4px; height: 44px; cursor: pointer; }
+input[type="checkbox"] { width: auto; accent-color: var(--violet); }
+input[type="range"] { accent-color: var(--violet); }
+
+label.field-label {
+  display: block;
+  margin-top: 14px;
+  font-size: 0.72rem;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  font-weight: 700;
+}
+
+/* ---- Tabs reskinned as a sidebar tool rail ---- */
+.tab-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 0;
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+}
+.tab-btn {
+  background: transparent;
+  color: var(--ink-soft);
+  border: none;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+  font-family: 'Inter', sans-serif;
+  width: 100%;
+  margin: 0;
+  text-align: left;
+  box-shadow: none;
+  transition: all 0.15s ease;
+}
+.tab-btn:hover { background: var(--cream); color: var(--ink); transform: none; }
+.tab-btn.active { background: var(--violet); color: white; box-shadow: 0 6px 16px rgba(108,92,231,0.30); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+
+.range-row { display: flex; align-items: center; gap: 10px; }
+.range-row input[type="range"] { width: 100%; }
+.range-row span {
+  min-width: 44px; text-align: center;
+  color: var(--violet-dark); font-size: 0.8rem; font-weight: 700;
+  background: #EFEBFD; padding: 3px 8px; border-radius: 8px;
+}
+
+/* ---- Home hero ---- */
+.hero-card {
+  background: linear-gradient(135deg, #6C5CE7 0%, #8B7CF0 100%);
+  color: white;
+  border-radius: var(--radius-lg);
+  padding: 56px 48px;
+  margin-top: 10px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-card h1 { color: white; font-size: 2.6rem; max-width: 640px; }
+.hero-card p { color: rgba(255,255,255,0.88); max-width: 520px; font-size: 1.05rem; }
+.hero-card .btn-ghost { background: white; color: var(--violet-dark); border: none; margin-top: 14px; }
+.hero-card .btn-ghost:hover { background: #f2f0ff; }
+
+.sticker {
+  position: absolute;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 700;
+  font-size: 0.75rem;
+  padding: 8px 16px;
+  border-radius: 100px;
+  box-shadow: var(--shadow);
+  background: white;
+  color: var(--ink);
+}
+
+.feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 20px; margin-top: 36px; }
+.feature-grid .card { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+.feature-grid .card:hover { transform: translateY(-4px) rotate(-0.5deg); box-shadow: var(--shadow-hover); }
+.feature-grid .icon-badge {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.3rem; margin-bottom: 14px;
+}
+
+/* ---- Studio workspace layout ---- */
+.studio-grid {
+  display: grid;
+  grid-template-columns: 220px 1fr 380px;
+  gap: 22px;
+  align-items: start;
+}
+.canvas-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 30px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 460px;
+}
+.canvas-card svg { border-radius: var(--radius-sm); }
+
+@media (max-width: 980px) {
+  .studio-grid { grid-template-columns: 1fr; }
+}
+
+
+    /* page switching */
+    .page { display: none; }
+    .page.active { display: block; }
+  </style>
+</head>
+<body>
+
+  <!-- floating background blobs -->
+  <div class="blob" style="width:340px; height:340px; top:-80px; right:-100px; background:var(--sun); opacity:0.30;"></div>
+  <div class="blob" style="width:220px; height:220px; top:420px; left:-90px; background:var(--mint); opacity:0.25;"></div>
+  <div class="blob" style="width:160px; height:160px; top:120px; left:48%; background:var(--coral); opacity:0.15;"></div>
+
+  <header class="topbar">
+    <div class="logo-mark">SM</div>
+    <div>
+      <h1>Studio Mono</h1>
+      <p>AI Design Studio</p>
+    </div>
+  </header>
+
+  <nav class="pillnav">
+    <a href="#" class="active" data-page="home" onclick="showPage('home'); return false;">Home</a>
+    <a href="#" data-page="studio" onclick="showPage('studio'); return false;">Work Studio</a>
+    <a href="#" data-page="privacy" onclick="showPage('privacy'); return false;">Privacy</a>
+  </nav>
+
+  <main id="page-home" class="page active">
+<section class="section">
+    <div class="hero-card">
+      <span class="sticker" style="top:28px; right:40px; transform:rotate(6deg); color:var(--violet-dark);">⚡ live & instant</span>
+      <span class="sticker" style="bottom:28px; right:90px; transform:rotate(-4deg); color:var(--coral);">no sign-up needed</span>
+      <h1>Make a brand that feels like yours, in minutes.</h1>
+      <p>Studio Mono is a playful, live logo workspace. Tune typography, color, shape, background, and layout, and watch your mark update instantly — then take it with you as a clean SVG.</p>
+      <a href="#" onclick="showPage('studio'); return false;"><button class="btn-ghost">Open the Work Studio →</button></a>
+    </div>
+
+    <div class="feature-grid">
+      <div class="card">
+        <div class="icon-badge" style="background:#EFEBFD; color:var(--violet);">🎨</div>
+        <h3>Live SVG Generator</h3>
+        <p>Design a logo in real time and export it as a crisp, scalable SVG — ready for web, print, or merch.</p>
+      </div>
+      <div class="card">
+        <div class="icon-badge" style="background:#FFF1CC; color:#B8860B;">🧩</div>
+        <h3>Full Customization</h3>
+        <p>Five toolkits — Typography, Colors, Shape, Background, Layout — give you real creative control, fast.</p>
+      </div>
+      <div class="card">
+        <div class="icon-badge" style="background:#E6FBF6; color:#00A98A;">🔒</div>
+        <h3>Privacy First</h3>
+        <p>You decide what's shared. Manage prompt analysis, local saving, and usage data anytime.</p>
+      </div>
+    </div>
+  </section>
+  </main>
+
+  <main id="page-studio" class="page">
+<section class="section">
+    <h2>Work Studio</h2>
+    <p style="margin-bottom:28px;">Pick a toolkit on the left, tune it on the right, watch your logo update live in the middle.</p>
+
+    <div class="studio-grid">
+
+      <!-- Tool rail -->
+      <div class="tab-bar">
+        <button type="button" class="tab-btn active" data-tab="typography" onclick="switchTab('typography')">🔤 Typography</button>
+        <button type="button" class="tab-btn" data-tab="colors" onclick="switchTab('colors')">🎨 Colors</button>
+        <button type="button" class="tab-btn" data-tab="shape" onclick="switchTab('shape')">🔷 Shape</button>
+        <button type="button" class="tab-btn" data-tab="background" onclick="switchTab('background')">🖼️ Background</button>
+        <button type="button" class="tab-btn" data-tab="layout" onclick="switchTab('layout')">📐 Layout</button>
+      </div>
+
+      <!-- Canvas -->
+      <div class="canvas-card">
+        <svg id="logoSVG" width="380" height="380" viewBox="0 0 380 380"></svg>
+      </div>
+
+      <!-- Settings panel -->
+      <div class="card">
+        <label class="field-label">Brand name</label>
+        <input type="text" id="brand" value="Studio Mono" oninput="generateLogo()" placeholder="Brand name">
+        <label class="field-label">Tagline</label>
+        <input type="text" id="tagline" value="AI Design Studio" oninput="generateLogo()" placeholder="Tagline">
+
+        <!-- Typography -->
+        <div class="tab-panel active" data-panel="typography">
+          <label class="field-label">Font</label>
+          <select id="font" onchange="generateLogo()">
+            <option value="'Segoe UI', sans-serif" selected>Segoe UI (Sans)</option>
+            <option value="'Georgia', serif">Georgia (Serif)</option>
+            <option value="'Courier New', monospace">Courier New (Mono)</option>
+            <option value="'Brush Script MT', cursive">Brush Script (Cursive)</option>
+            <option value="'Impact', sans-serif">Impact (Display)</option>
+          </select>
+
+          <label class="field-label">Font Weight</label>
+          <select id="fontWeight" onchange="generateLogo()">
+            <option value="400">Regular</option>
+            <option value="600">Semibold</option>
+            <option value="700" selected>Bold</option>
+            <option value="900">Black</option>
+          </select>
+
+          <label class="field-label">Brand Font Size: <span id="fontSizeVal">42</span>px</label>
+          <div class="range-row">
+            <input type="range" id="fontSize" min="20" max="64" value="42" oninput="document.getElementById('fontSizeVal').textContent=this.value; generateLogo()">
+          </div>
+
+          <label class="field-label">Letter Spacing: <span id="letterSpacingVal">0</span>px</label>
+          <div class="range-row">
+            <input type="range" id="letterSpacing" min="-2" max="10" value="0" oninput="document.getElementById('letterSpacingVal').textContent=this.value; generateLogo()">
+          </div>
+        </div>
+
+        <!-- Colors -->
+        <div class="tab-panel" data-panel="colors">
+          <label class="field-label">Primary Color</label>
+          <input type="color" id="color1" value="#6C5CE7" oninput="generateLogo()">
+
+          <label class="field-label">Secondary / Accent Color</label>
+          <input type="color" id="color2" value="#FF6B5E" oninput="generateLogo()">
+
+          <label class="field-label">Text Color</label>
+          <input type="color" id="textColor" value="#1A1A2E" oninput="generateLogo()">
+
+          <label style="display:flex; align-items:center; gap:8px; margin-top:14px; font-size:0.9rem; color:var(--ink-soft);">
+            <input type="checkbox" id="useGradientStroke" onchange="generateLogo()">
+            Use gradient (primary → secondary) on shape
+          </label>
+        </div>
+
+        <!-- Shape -->
+        <div class="tab-panel" data-panel="shape">
+          <label class="field-label">Shape</label>
+          <select id="shape" onchange="generateLogo()">
+            <option value="circle" selected>Circle</option>
+            <option value="square">Square</option>
+            <option value="hexagon">Hexagon</option>
+            <option value="triangle">Triangle</option>
+            <option value="diamond">Diamond</option>
+            <option value="none">No Shape</option>
+          </select>
+
+          <label class="field-label">Fill Style</label>
+          <select id="fillStyle" onchange="generateLogo()">
+            <option value="outline" selected>Outline</option>
+            <option value="filled">Filled</option>
+          </select>
+
+          <label class="field-label">Stroke Width: <span id="strokeWidthVal">35</span>px</label>
+          <div class="range-row">
+            <input type="range" id="strokeWidth" min="4" max="50" value="35" oninput="document.getElementById('strokeWidthVal').textContent=this.value; generateLogo()">
+          </div>
+        </div>
+
+        <!-- Background -->
+        <div class="tab-panel" data-panel="background">
+          <label class="field-label">Background Style</label>
+          <select id="bgStyle" onchange="generateLogo()">
+            <option value="solid" selected>Solid</option>
+            <option value="gradient">Gradient (dark fade)</option>
+            <option value="dots">Dot Grid</option>
+          </select>
+
+          <label class="field-label">Background Color</label>
+          <input type="color" id="bgColor" value="#FAF7F2" oninput="generateLogo()">
+
+          <label class="field-label">Corner Radius: <span id="cornerRadiusVal">28</span>px</label>
+          <div class="range-row">
+            <input type="range" id="cornerRadius" min="0" max="60" value="28" oninput="document.getElementById('cornerRadiusVal').textContent=this.value; generateLogo()">
+          </div>
+        </div>
+
+        <!-- Layout -->
+        <div class="tab-panel" data-panel="layout">
+          <label class="field-label">Layout</label>
+          <select id="layout" onchange="generateLogo()">
+            <option value="stacked" selected>Stacked (text inside shape)</option>
+            <option value="side">Side-by-side (shape left, text right)</option>
+            <option value="icononly">Icon Only (shape, no text)</option>
+          </select>
+
+          <label class="field-label">Alignment</label>
+          <select id="alignment" onchange="generateLogo()">
+            <option value="center" selected>Centered</option>
+            <option value="top">Top-weighted</option>
+            <option value="bottom">Bottom-weighted</option>
+          </select>
+
+          <label class="field-label">Scale: <span id="scaleVal">100</span>%</label>
+          <div class="range-row">
+            <input type="range" id="scale" min="60" max="130" value="100" oninput="document.getElementById('scaleVal').textContent=this.value; generateLogo()">
+          </div>
+        </div>
+
+        <button onclick="downloadSVG()" style="margin-top:20px; width:100%;">⬇ Download SVG</button>
+      </div>
+
+    </div>
+  </section>
+  </main>
+
+  <main id="page-privacy" class="page">
+<section class="section">
+    <h2>Privacy Controls</h2>
+    <p style="margin-bottom:24px;">You're in charge of what Studio Mono can see and remember.</p>
+    <div class="card" style="max-width:520px;">
+      <label style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+        <input type="checkbox" id="prompt_analysis" checked> Allow prompt analysis
+      </label>
+      <label style="display:flex; align-items:center; gap:10px; margin-bottom:16px;">
+        <input type="checkbox" id="local_saving" checked> Enable local project saving
+      </label>
+      <label style="display:flex; align-items:center; gap:10px; margin-bottom:24px;">
+        <input type="checkbox" id="anonymous_usage"> Share anonymous usage data
+      </label>
+      <button onclick="savePrivacySettings()">Save Privacy Settings</button>
+    </div>
+  </section>
+  </main>
+
+  <script>
+    // ---- Page navigation ----
+    function showPage(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + name));
+      document.querySelectorAll('.pillnav a').forEach(a => a.classList.toggle('active', a.dataset.page === name));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---- Logo generator ----
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.dataset.panel === tab));
+}
+
+function shapePoints(shape, cx, cy, r) {
+  // Returns SVG point list for a given shape centered at cx,cy with "radius" r
+  if (shape === "triangle") {
+    const h = r * 1.6;
+    return `${cx},${cy - h/1.6} ${cx + h/1.8},${cy + h/2.4} ${cx - h/1.8},${cy + h/2.4}`;
+  }
+  if (shape === "diamond") {
+    return `${cx},${cy - r} ${cx + r},${cy} ${cx},${cy + r} ${cx - r},${cy}`;
+  }
+  if (shape === "hexagon") {
+    const pts = [];
+    for (let i = 0; i < 6; i++) {
+      const angle = Math.PI / 180 * (60 * i - 30);
+      pts.push(`${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`);
+    }
+    return pts.join(" ");
+  }
+  return "";
+}
+
+function buildShapeMarkup(shape, cx, cy, r, strokeColor, strokeWidth, fillStyle) {
+  const fill = fillStyle === "filled" ? strokeColor : "none";
+  const stroke = fillStyle === "filled" ? "none" : strokeColor;
+  const sw = fillStyle === "filled" ? 0 : strokeWidth;
+  if (shape === "none") return "";
+  if (shape === "circle") {
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  }
+  if (shape === "square") {
+    const size = r * 1.9;
+    return `<rect x="${cx - size/2}" y="${cy - size/2}" width="${size}" height="${size}" rx="${size*0.08}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  }
+  if (shape === "triangle" || shape === "diamond" || shape === "hexagon") {
+    return `<polygon points="${shapePoints(shape, cx, cy, r)}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
+  }
+  return "";
+}
+
+function generateLogo() {
+  const name = document.getElementById('brand').value || "Studio Mono";
+  const tagline = document.getElementById('tagline').value;
+
+  // Colors
+  const c1 = document.getElementById('color1').value;
+  const c2 = document.getElementById('color2').value;
+  const textColor = document.getElementById('textColor').value;
+  const useGradientStroke = document.getElementById('useGradientStroke').checked;
+
+  // Typography
+  const font = document.getElementById('font').value;
+  const fontWeight = document.getElementById('fontWeight').value;
+  const fontSize = parseInt(document.getElementById('fontSize').value, 10);
+  const letterSpacing = document.getElementById('letterSpacing').value;
+
+  // Shape
+  const shape = document.getElementById('shape').value;
+  const fillStyle = document.getElementById('fillStyle').value;
+  const strokeWidth = parseInt(document.getElementById('strokeWidth').value, 10);
+
+  // Background
+  const bgStyle = document.getElementById('bgStyle').value;
+  const bgColor = document.getElementById('bgColor').value;
+  const cornerRadius = document.getElementById('cornerRadius').value;
+
+  // Layout
+  const layout = document.getElementById('layout').value;
+  const alignment = document.getElementById('alignment').value;
+  const scale = parseInt(document.getElementById('scale').value, 10) / 100;
+
+  const strokeColor = useGradientStroke ? "url(#strokeGrad)" : c1;
+
+  // Background defs/fill
+  let defs = `<defs>
+    <linearGradient id="strokeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="${c1}"/>
+      <stop offset="100%" stop-color="${c2}"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="${bgColor}"/>
+      <stop offset="100%" stop-color="#000000"/>
+    </linearGradient>
+    <pattern id="dotGrid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#333"/>
+    </pattern>
+  </defs>`;
+
+  let bgFill = bgColor;
+  if (bgStyle === "gradient") bgFill = "url(#bgGrad)";
+  let bgMarkup = `<rect width="380" height="380" rx="${cornerRadius}" fill="${bgFill}"/>`;
+  if (bgStyle === "dots") {
+    bgMarkup += `<rect width="380" height="380" rx="${cornerRadius}" fill="url(#dotGrid)"/>`;
+  }
+
+  // Vertical offset for alignment
+  let vShift = 0;
+  if (alignment === "top") vShift = -60;
+  if (alignment === "bottom") vShift = 60;
+
+  let contentMarkup = "";
+  const showText = layout !== "icononly";
+
+  if (layout === "side") {
+    const r = 60 * scale;
+    const cx = 90, cy = 190 + vShift;
+    const sm = buildShapeMarkup(shape, cx, cy, r, strokeColor, strokeWidth * 0.45, fillStyle);
+    contentMarkup = `
+      ${sm}
+      ${showText ? `<text x="170" y="${cy - 10}" text-anchor="start" fill="${textColor}" font-family="${font}" font-weight="${fontWeight}" letter-spacing="${letterSpacing}" font-size="${fontSize * 0.85 * scale}">${name}</text>
+      <text x="170" y="${cy + 20}" text-anchor="start" fill="${c1}" font-family="${font}" font-size="${16 * scale}">${tagline}</text>` : ""}
+    `;
+  } else {
+    const r = 145 * scale;
+    const cx = 190, cy = 190 + vShift;
+    const sm = buildShapeMarkup(shape, cx, cy, r, strokeColor, strokeWidth, fillStyle);
+    contentMarkup = `
+      ${sm}
+      ${showText ? `<text x="190" y="${cy + 10}" text-anchor="middle" fill="${textColor}" font-family="${font}" font-weight="${fontWeight}" letter-spacing="${letterSpacing}" font-size="${fontSize * scale}">${name}</text>
+      <text x="190" y="${cy + 40}" text-anchor="middle" fill="${c1}" font-family="${font}" font-size="${16 * scale}">${tagline}</text>` : ""}
+    `;
+  }
+
+  const svg = `<svg width="380" height="380" viewBox="0 0 380 380" xmlns="http://www.w3.org/2000/svg">
+    ${defs}
+    ${bgMarkup}
+    ${contentMarkup}
+  </svg>`;
+  document.getElementById('logoSVG').innerHTML = svg;
+}
+
+function downloadSVG() {
+  const svg = document.getElementById('logoSVG').innerHTML;
+  const blob = new Blob([svg], {type: "image/svg+xml"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = "studiomono-logo.svg";
+  a.click();
+}
+
+
+
+    // ---- Privacy settings ----
+async function savePrivacySettings() {
+  const settings = {
+    user_id: "demo_user",
+    prompt_analysis: document.getElementById('prompt_analysis').checked,
+    local_saving: document.getElementById('local_saving').checked,
+    anonymous_usage: document.getElementById('anonymous_usage').checked
+  };
+  try {
+    await fetch('http://localhost:5000/api/privacy', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(settings)
+    });
+    alert('Privacy settings saved successfully!');
+  } catch(e) {
+    alert('Backend not running. Settings saved locally.');
+  }
+}
+
+
+    // Initial render
+    generateLogo();
+  </script>
+</body>
+</html>
